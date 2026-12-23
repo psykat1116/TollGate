@@ -39,7 +39,7 @@ Effort: **S** = an hour or two, **M** = a day, **L** = several days.
 
 ### 1. Add server timeouts (slow-client protection)
 
-**Today:** `cmd/waf/main.go` starts the server with
+**Today:** `cmd/tollgate/main.go` starts the server with
 `http.ListenAndServe(...)`, which has **no timeouts**.
 
 **Why it matters:** an attacker can open many connections and send a request
@@ -91,7 +91,7 @@ example, `"normalisation": true` (British spelling) or `"virtual_patch"`
 - Add checks after loading: unique rule IDs, nonempty terms, positive
   weights and thresholds, `ml_medium <= ml_high`, patch methods in upper case,
   route paths starting with `/`.
-- Add a `waf --check-policy file.json` flag that validates a policy and exits.
+- Add a `tollgate --check-policy file.json` flag that validates a policy and exits.
   This is handy before a deploy.
 
 ---

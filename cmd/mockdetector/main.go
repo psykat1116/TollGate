@@ -14,7 +14,7 @@ import (
 	"log"
 	"net/http"
 
-	"go-waf/internal/mock/detector"
+	"tollgate/internal/mock/detector"
 )
 
 func main() {

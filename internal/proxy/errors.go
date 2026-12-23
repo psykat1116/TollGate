@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"strconv"
 
-	"go-waf/internal/detector"
-	"go-waf/internal/heuristics"
-	"go-waf/internal/waferr"
+	"tollgate/internal/detector"
+	"tollgate/internal/heuristics"
+	"tollgate/internal/waferr"
 )
 
 // diagnostics are one request's scoring results, reported on the

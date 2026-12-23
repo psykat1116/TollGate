@@ -8,8 +8,8 @@ import (
 	"io"
 	"regexp"
 
-	"go-waf/internal/jsonx"
-	"go-waf/internal/waferr"
+	"tollgate/internal/jsonx"
+	"tollgate/internal/waferr"
 )
 
 // Policy is the "response" section of the policy.

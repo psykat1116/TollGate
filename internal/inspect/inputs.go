@@ -12,7 +12,7 @@ import (
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
 
-	"go-waf/internal/waferr"
+	"tollgate/internal/waferr"
 )
 
 // Options select how a request is turned into inspection inputs. They come

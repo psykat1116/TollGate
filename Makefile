@@ -1,6 +1,6 @@
 POLICY ?= examples/policies/full.json
 
-.PHONY: help build test test-verbose test-e2e test-all cover vet fmt demo run-origin run-detector run-waf clean
+.PHONY: help build test test-verbose test-e2e test-all cover vet fmt demo run-origin run-detector run-tollgate clean
 
 help: ## Show this help
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -38,8 +38,8 @@ run-origin: build ## Run the mock application on :8081
 run-detector: build ## Run the mock ML detector on :8082
 	bin/mockdetector
 
-run-waf: build ## Run the firewall on :8080 (POLICY=... to choose a policy)
-	bin/waf --origin http://127.0.0.1:8081 --detector http://127.0.0.1:8082 --policy $(POLICY)
+run-tollgate: build ## Run the firewall on :8080 (POLICY=... to choose a policy)
+	bin/tollgate --origin http://127.0.0.1:8081 --detector http://127.0.0.1:8082 --policy $(POLICY)
 
 clean: ## Remove built binaries
 	rm -rf bin

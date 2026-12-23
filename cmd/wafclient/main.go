@@ -21,8 +21,8 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"go-waf/internal/mock/origin"
-	"go-waf/internal/scenario"
+	"tollgate/internal/mock/origin"
+	"tollgate/internal/scenario"
 )
 
 func main() {

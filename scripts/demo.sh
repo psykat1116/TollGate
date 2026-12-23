@@ -13,7 +13,7 @@ go build -o bin/ ./cmd/...
 
 bin/mockorigin   >"$LOGS/origin.log"   2>&1 & ORIGIN=$!
 bin/mockdetector >"$LOGS/detector.log" 2>&1 & DETECTOR=$!
-bin/waf --origin http://127.0.0.1:8081 --detector http://127.0.0.1:8082 --policy "$POLICY" \
+bin/tollgate --origin http://127.0.0.1:8081 --detector http://127.0.0.1:8082 --policy "$POLICY" \
 	>"$LOGS/waf.log" 2>&1 & WAF=$!
 trap 'kill $ORIGIN $DETECTOR $WAF 2>/dev/null; wait 2>/dev/null' EXIT
 

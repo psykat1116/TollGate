@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"go-waf/internal/scenario"
+	"tollgate/internal/scenario"
 )
 
 var esc = scenario.JSONEscape

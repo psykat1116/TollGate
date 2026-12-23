@@ -3,9 +3,9 @@
 package decision
 
 import (
-	"go-waf/internal/detector"
-	"go-waf/internal/heuristics"
 	"strings"
+	"tollgate/internal/detector"
+	"tollgate/internal/heuristics"
 )
 
 // Rule is one denylist entry: a literal term to look for.

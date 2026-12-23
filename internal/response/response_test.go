@@ -6,8 +6,8 @@ import (
 	"testing"
 	"testing/iotest"
 
-	"go-waf/internal/scenario"
-	"go-waf/internal/waferr"
+	"tollgate/internal/scenario"
+	"tollgate/internal/waferr"
 )
 
 var esc = scenario.JSONEscape

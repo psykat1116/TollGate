@@ -8,12 +8,12 @@ import (
 	"fmt"
 	"os"
 
-	"go-waf/internal/decision"
-	"go-waf/internal/detector"
-	"go-waf/internal/heuristics"
-	"go-waf/internal/inspect"
-	"go-waf/internal/patch"
-	"go-waf/internal/response"
+	"tollgate/internal/decision"
+	"tollgate/internal/detector"
+	"tollgate/internal/heuristics"
+	"tollgate/internal/inspect"
+	"tollgate/internal/patch"
+	"tollgate/internal/response"
 )
 
 // Modes: block rejects matching requests; log forwards them and reports the

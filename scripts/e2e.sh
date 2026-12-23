@@ -86,7 +86,7 @@ start detector $((BASE + 1)) / bin/mockdetector
 
 echo "== full policy: scenario catalogue through wafclient"
 PORT=$((BASE + 2)) WAF=http://127.0.0.1:$((BASE + 2))
-start waf-full "$PORT" /health bin/waf --origin "$ORIGIN" --detector "$DETECTOR" --policy "$FULL"
+start waf-full "$PORT" /health bin/tollgate --origin "$ORIGIN" --detector "$DETECTOR" --policy "$FULL"
 if bin/wafclient demo -target "$WAF" -origin "$ORIGIN"; then
 	pass "wafclient demo"
 else
@@ -101,7 +101,7 @@ fi
 
 echo "== log policy: reports, but still enforces patches and response checks"
 PORT=$((BASE + 3)) WAF=http://127.0.0.1:$((BASE + 3))
-start waf-log "$PORT" /health bin/waf --origin "$ORIGIN" --detector "$DETECTOR" --policy examples/policies/full-log.json
+start waf-log "$PORT" /health bin/tollgate --origin "$ORIGIN" --detector "$DETECTOR" --policy examples/policies/full-log.json
 check "XSS is reported and forwarded" "$WAF/preview" 200 xss-script -H 'Content-Type: text/plain' -d "$XSS"
 check "virtual patch still blocks" "$WAF/api/export" 403 export-fields \
 	-H 'Content-Type: application/json' -d '{"fields":["password_hash"]}'
@@ -109,19 +109,19 @@ check "leaked key is still withheld" "$WAF/debug" 403 response_leak
 
 echo "== minimal policy: denylist only, no detector"
 PORT=$((BASE + 4)) WAF=http://127.0.0.1:$((BASE + 4))
-start waf-minimal "$PORT" /health bin/waf --origin "$ORIGIN" --policy examples/policies/minimal.json
+start waf-minimal "$PORT" /health bin/tollgate --origin "$ORIGIN" --policy examples/policies/minimal.json
 check "XSS is blocked" "$WAF/preview" 403 xss-script -H 'Content-Type: text/plain' -d "$XSS"
 check "clean search passes" "$WAF/search?q=tea+cup" 200 -
 
 echo "== no policy: plain reverse proxy"
 PORT=$((BASE + 5)) WAF=http://127.0.0.1:$((BASE + 5))
-start waf-none "$PORT" /health bin/waf --origin "$ORIGIN"
+start waf-none "$PORT" /health bin/tollgate --origin "$ORIGIN"
 check "XSS passes without rules" "$WAF/preview" 200 - -H 'Content-Type: text/plain' -d "$XSS"
 
 echo "== detector outage: falls back to the rules"
 start detector-fail $((BASE + 6)) / bin/mockdetector --fail
 PORT=$((BASE + 7)) WAF=http://127.0.0.1:$((BASE + 7))
-start waf-outage "$PORT" /health bin/waf --origin "$ORIGIN" --detector "http://127.0.0.1:$((BASE + 6))" --policy "$FULL"
+start waf-outage "$PORT" /health bin/tollgate --origin "$ORIGIN" --detector "http://127.0.0.1:$((BASE + 6))" --policy "$FULL"
 check "clean search passes" "$WAF/search?q=tea+cup" 200 -
 check_header "outage is reported" X-WAF-Detector-Status unavailable
 check "SQL injection is still blocked" "$WAF/search?q=or+1%3D1+--" 403 heuristic_score
@@ -129,20 +129,20 @@ check "SQL injection is still blocked" "$WAF/search?q=or+1%3D1+--" 403 heuristic
 echo "== slow detector: cut off at the deadline"
 start detector-slow $((BASE + 8)) / bin/mockdetector --delay 1s
 PORT=$((BASE + 9)) WAF=http://127.0.0.1:$((BASE + 9))
-start waf-slow "$PORT" /health bin/waf --origin "$ORIGIN" --detector "http://127.0.0.1:$((BASE + 8))" --policy "$FULL"
+start waf-slow "$PORT" /health bin/tollgate --origin "$ORIGIN" --detector "http://127.0.0.1:$((BASE + 8))" --policy "$FULL"
 check "answers before the detector does" "$WAF/search?q=tea" 200 - --max-time 0.9
 check_header "timeout is reported" X-WAF-Detector-Status unavailable
 
 echo "== origin missing"
 PORT=$((BASE + 10)) WAF=http://127.0.0.1:$((BASE + 10))
-start waf-no-origin "$PORT" /health bin/waf
+start waf-no-origin "$PORT" /health bin/tollgate
 check "health check still answers" "$WAF/health" 200 -
 check "requests get a safe error" "$WAF/search?q=tea" 502 origin_unavailable
 
 echo "== invalid policy"
 echo '{"mode":' >"$TMP/broken.json"
 # On success the firewall would keep running, so give it a time limit.
-if timeout 3 bin/waf --listen 127.0.0.1:0 --policy "$TMP/broken.json" 2>"$TMP/invalid.log"; then
+if timeout 3 bin/tollgate --listen 127.0.0.1:0 --policy "$TMP/broken.json" 2>"$TMP/invalid.log"; then
 	code=0
 else
 	code=$?

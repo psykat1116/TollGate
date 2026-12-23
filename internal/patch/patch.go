@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"slices"
 
-	"go-waf/internal/jsonx"
+	"tollgate/internal/jsonx"
 )
 
 // Patch restricts one operation: on a matching method and path, the body's

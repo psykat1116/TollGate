@@ -13,13 +13,13 @@ import (
 	"testing"
 	"time"
 
-	mockdetector "go-waf/internal/mock/detector"
-	"go-waf/internal/mock/origin"
-	"go-waf/internal/policy"
-	"go-waf/internal/proxy"
-	"go-waf/internal/scenario"
+	mockdetector "tollgate/internal/mock/detector"
+	"tollgate/internal/mock/origin"
+	"tollgate/internal/policy"
+	"tollgate/internal/proxy"
+	"tollgate/internal/scenario"
 
-	"go-waf/internal/detector"
+	"tollgate/internal/detector"
 )
 
 const fullPolicy = "../../examples/policies/full.json"

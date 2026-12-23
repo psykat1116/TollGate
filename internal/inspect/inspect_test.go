@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"go-waf/internal/scenario"
-	"go-waf/internal/waferr"
+	"tollgate/internal/scenario"
+	"tollgate/internal/waferr"
 )
 
 func TestInputsNormalized(t *testing.T) {

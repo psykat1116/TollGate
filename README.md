@@ -1,11 +1,12 @@
-# go-waf: a web application firewall in Go
+# Tollgate: a web application firewall in Go
 
 A **web application firewall (WAF)** sits between users and a web application and decides, for every request, whether to pass it on, block it, or report it. It also checks the application's answers before they leave.
 
-```text
-Client ──► waf (:8080) ──► protected application (the "origin", :8081)
-              │
-              └──► ML attack detector (:8082)
+```mermaid
+flowchart LR
+    client([Client]) <--> waf["Tollgate<br/>:8080"]
+    waf <--> origin["Protected application<br/>(the origin) :8081"]
+    waf <-->|score| detector["ML attack detector<br/>:8082"]
 ```
 
 Features: reverse proxy, header hygiene, literal attack rules (block or log mode), decoding and Unicode normalization, weighted anomaly scores, an ML detector with a hard deadline and fail-open fallback, per-route thresholds, JSON and form body parsing, response leak checks, and virtual patches.
@@ -18,7 +19,6 @@ The repository also ships everything needed to run and test it on its own: a del
 - [Project structure](#project-structure)
 - [The journey of one request](#the-journey-of-one-request)
 - [The policy file](#the-policy-file)
-- [Step-by-step guide](#step-by-step-guide)
 
 ## Quick start
 
@@ -45,13 +45,13 @@ PASS    broken  duplicate JSON key          400     invalid_request   -      -  
 
 ### Running the pieces by hand
 
-Use three terminals (or `make run-origin`, `make run-detector`, `make run-waf`):
+Use three terminals (or `make run-origin`, `make run-detector`, `make run-tollgate`):
 
 ```sh
 make build
 bin/mockorigin                     # the demo application on :8081
 bin/mockdetector                   # the mock ML detector on :8082
-bin/waf --origin http://127.0.0.1:8081 --detector http://127.0.0.1:8082 --policy examples/policies/full.json
+bin/tollgate --origin http://127.0.0.1:8081 --detector http://127.0.0.1:8082 --policy examples/policies/full.json
 ```
 
 Then send requests with the client (or plain `curl`):
@@ -68,7 +68,7 @@ bin/wafclient demo -v
 
 | Command              | What it is                                          | Main flags                                                                  |
 | -------------------- | --------------------------------------------------- | --------------------------------------------------------------------------- |
-| `cmd/waf`          | the firewall                                        | `--listen :8080`, `--origin URL`, `--detector URL`, `--policy FILE` |
+| `cmd/tollgate`     | the firewall                                        | `--listen :8080`, `--origin URL`, `--detector URL`, `--policy FILE` |
 | `cmd/mockorigin`   | a deliberately vulnerable demo app with dummy data  | `--listen :8081`                                                          |
 | `cmd/mockdetector` | a stand-in ML detector (toy keyword model)          | `--listen :8082`, `--score N`, `--fail`, `--delay 300ms`            |
 | `cmd/wafclient`    | a client to send requests and run the scenario demo | `send ... <path>`, `demo [-v]`                                          |
@@ -113,7 +113,7 @@ To add a case to both the tests and the demo, add an entry to `scenario.All()` w
 
 ```text
 cmd/
-  waf/                  the firewall: flags -> load policy -> proxy on :8080
+  tollgate/             the firewall: flags -> load policy -> proxy on :8080
   mockorigin/           runs the demo application
   mockdetector/         runs the mock ML detector
   wafclient/            CLI: send one request, or run the scenario demo
@@ -147,13 +147,15 @@ docs/                   plain-language explainer for every step
 
 How the firewall packages depend on each other (arrows mean "uses"):
 
-```text
-cmd/waf  ─► policy, proxy, detector
-proxy    ─► policy, inspect, decision, detector, heuristics, patch, waferr
-policy   ─► decision, detector, heuristics, inspect, patch, response
-decision ─► heuristics, detector
-inspect, response ─► jsonx, waferr
-patch    ─► jsonx
+```mermaid
+flowchart TD
+    main["cmd/tollgate"] --> policy & proxy & detector
+    proxy --> policy & inspect & decision & detector & heuristics & patch & waferr
+    policy --> decision & detector & heuristics & inspect & patch & response
+    decision --> heuristics & detector
+    inspect --> jsonx & waferr
+    response --> jsonx & waferr
+    patch --> jsonx
 ```
 
 The low-level packages (`jsonx`, `waferr`, `heuristics`, `detector`) depend on no other project package, so each one can be read and tested on its own. The `mock/` and `scenario` packages are only used by the extra commands and the tests, never by the firewall itself.
@@ -192,29 +194,5 @@ Every feature beyond plain proxying is switched on by a section of the policy. A
 | `inspection`                         | body size limit and JSON/form parsing                     | [09](docs/09-body-parsing.md)           |
 | `response`                           | response size limit and leak patterns                     | [10](docs/10-response-inspection.md)    |
 | `virtual_patches`                    | allowlist for a known-flawed endpoint                     | [11](docs/11-virtual-patches.md)        |
-
-## Step-by-step guide
-
-The firewall was built in eleven steps, one commit each. It started as a solution to the [&#34;Build your own Firewall&#34; challenge](https://codecrafters.io/challenges/firewall) and was later made standalone. The `docs/` folder explains each step in plain language: the problem, the idea, what changed, and examples. Read them in order, because each step builds on the previous one.
-
-| #  | Commit      | Topic                                       | Explainer                                                          |
-| -- | ----------- | ------------------------------------------- | ------------------------------------------------------------------ |
-| 1  | `1e28542` | Answer health checks                        | [01-health-check.md](docs/01-health-check.md)                       |
-| 2  | `cec5a62` | Forward traffic to the app (reverse proxy)  | [02-reverse-proxy.md](docs/02-reverse-proxy.md)                     |
-| 3  | `b5c4561` | Clean up headers and return safe errors     | [03-headers-and-safe-errors.md](docs/03-headers-and-safe-errors.md) |
-| 4  | `dbc9cd0` | Block or log requests matching attack rules | [04-denylist-block-and-log.md](docs/04-denylist-block-and-log.md)   |
-| 5  | `6c74991` | Decode and normalize before matching        | [05-normalization.md](docs/05-normalization.md)                     |
-| 6  | `5c55c5d` | Combine weak signals into a score           | [06-anomaly-scoring.md](docs/06-anomaly-scoring.md)                 |
-| 7  | `d74f854` | Ask a machine-learning detector             | [07-ml-detector.md](docs/07-ml-detector.md)                         |
-| 8  | `77207a5` | Tune thresholds per route                   | [08-route-decisions.md](docs/08-route-decisions.md)                 |
-| 9  | `3d1401e` | Parse JSON and form bodies                  | [09-body-parsing.md](docs/09-body-parsing.md)                       |
-| 10 | `c01ad8e` | Inspect responses for leaked secrets        | [10-response-inspection.md](docs/10-response-inspection.md)         |
-| 11 | `dbd1434` | Virtual patch for a known flaw              | [11-virtual-patches.md](docs/11-virtual-patches.md)                 |
-
-Commit `ada0c39` is an empty re-submission and changes no code.
-
-**What's next?** [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md) lists what could be improved (safety, operations, detection quality, testing), with a suggested order.
-
-Steps 1 to 11 were written as flat files in `app/`. They were later split into the packages above and the entry point moved to `cmd/waf`, without changing behaviour. Each step's doc names both the file at the time of its commit and where that code lives today. The `curl` examples in the docs use the course's `X-Request-Id: course-origin`; the bundled demo app sends `demo-origin`
 
 All records and secrets in this repository are dummy data.

@@ -3,7 +3,7 @@ package proxy
 import (
 	"net/http"
 
-	"go-waf/internal/waferr"
+	"tollgate/internal/waferr"
 )
 
 // NewHandler returns the firewall's top-level handler. /health is answered

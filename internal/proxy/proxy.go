@@ -13,12 +13,12 @@ import (
 	"strings"
 	"time"
 
-	"go-waf/internal/decision"
-	"go-waf/internal/detector"
-	"go-waf/internal/inspect"
-	"go-waf/internal/patch"
-	"go-waf/internal/policy"
-	"go-waf/internal/waferr"
+	"tollgate/internal/decision"
+	"tollgate/internal/detector"
+	"tollgate/internal/inspect"
+	"tollgate/internal/patch"
+	"tollgate/internal/policy"
+	"tollgate/internal/waferr"
 )
 
 // originTimeout keeps each forwarded request under the tester's 3 s deadline.

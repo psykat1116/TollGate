@@ -3,8 +3,8 @@ package decision
 import (
 	"testing"
 
-	"go-waf/internal/detector"
-	"go-waf/internal/heuristics"
+	"tollgate/internal/detector"
+	"tollgate/internal/heuristics"
 )
 
 var rules = []Rule{{ID: "sql-union", Term: "union select"}, {ID: "xss-script", Term: "<script"}}

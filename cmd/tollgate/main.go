@@ -1,9 +1,9 @@
-// Command waf is a web application firewall (WAF) that sits in front of one
+// Command tollgate is a web application firewall (WAF) that sits in front of one
 // origin application.
 //
 // Usage:
 //
-//	waf --origin <url> [--detector <url>] [--policy <path>] [--listen <addr>]
+//	tollgate --origin <url> [--detector <url>] [--policy <path>] [--listen <addr>]
 package main
 
 import (
@@ -14,9 +14,9 @@ import (
 	"net/url"
 	"os"
 
-	"go-waf/internal/detector"
-	"go-waf/internal/policy"
-	"go-waf/internal/proxy"
+	"tollgate/internal/detector"
+	"tollgate/internal/policy"
+	"tollgate/internal/proxy"
 )
 
 func main() {
@@ -41,7 +41,7 @@ func main() {
 		p = proxy.New(origin, pol, detector.New(*detectorFlag))
 	}
 
-	log.Printf("waf listening on %s (origin=%q detector=%q policy=%q mode=%s)",
+	log.Printf("tollgate listening on %s (origin=%q detector=%q policy=%q mode=%s)",
 		*listenFlag, *originFlag, *detectorFlag, *policyFlag, pol.Mode)
 	if err := http.ListenAndServe(*listenFlag, proxy.NewHandler(p)); err != nil {
 		fail("%v", err)

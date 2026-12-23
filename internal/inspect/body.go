@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"go-waf/internal/jsonx"
-	"go-waf/internal/waferr"
+	"tollgate/internal/jsonx"
+	"tollgate/internal/waferr"
 )
 
 // ReadBody buffers the request body. With a positive limit it reads at most
