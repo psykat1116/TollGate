@@ -1,0 +1,7 @@
+{
+  "mode": "block",
+  "denylist": [
+    { "id": "sql-union", "term": "union select" },
+    { "id": "xss-script", "term": "<script" }
+  ]
+}

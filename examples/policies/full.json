@@ -1,0 +1,52 @@
+{
+  "mode": "block",
+  "denylist": [
+    { "id": "sql-union", "term": "union select" },
+    { "id": "xss-script", "term": "<script" }
+  ],
+  "normalization": true,
+  "inspect_headers": ["X-Search"],
+  "heuristics": {
+    "threshold": 5,
+    "signals": [
+      {
+        "id": "sql-or",
+        "pattern": "or[ \\t\\n\\f\\r]+1[ \\t\\n\\f\\r]*=[ \\t\\n\\f\\r]*1",
+        "weight": 3
+      },
+      { "id": "sql-comment", "pattern": "--", "weight": 2 }
+    ]
+  },
+  "classifier": { "threshold": 70 },
+  "decisions": {
+    "default": {
+      "ml_high": 90,
+      "ml_medium": 60,
+      "heuristic_high": 5,
+      "heuristic_medium": 3
+    },
+    "routes": [
+      {
+        "path": "/articles",
+        "ml_high": 95,
+        "ml_medium": 80,
+        "heuristic_high": 8,
+        "heuristic_medium": 5
+      }
+    ]
+  },
+  "inspection": { "max_body_bytes": 4096 },
+  "response": {
+    "max_bytes": 65536,
+    "deny_patterns": ["INTERNAL_KEY_[A-Z0-9]+"]
+  },
+  "virtual_patches": [
+    {
+      "id": "export-fields",
+      "method": "POST",
+      "path": "/api/export",
+      "argument": "fields",
+      "allowed_values": ["customer_id", "name"]
+    }
+  ]
+}
